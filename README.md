@@ -1,48 +1,48 @@
 # Business API Repository
 
-这是一个可以直接部署到 Vercel 的 Next.js 16 项目。它复刻了原来的 API Repository 目录体验，并修复了“提交后刷新就消失”的问题：新增记录只会在 Supabase 真正写入成功后显示为已发布。
+This Next.js 16 project is ready to deploy to Vercel. It recreates the original API Repository catalog and fixes an issue where submissions disappeared after a refresh. New records appear as published once Supabase saves them successfully.
 
-## 已包含的功能
+## Features
 
-- 56 条现有 API 作为静态基础数据；即使数据库暂时未连接，目录仍能使用
-- 搜索，以及按 Category、Status、Company 筛选
-- API 详情、endpoint 一键复制、官方文档链接和 CSV 导出
-- 可公开使用、提交后立即发布的 Add API 表单
-- 英文显示名称与当地语言官方原名分栏
-- 9 个统一 Authentication 大类以及独立的 Authentication details
-- Supabase 持久化、字段白名单、URL/长度校验、重复检查、蜜罐字段和进程内基础限流
-- 响应式布局、键盘操作、焦点管理和社交分享预览图
+- A bundled catalog of 56 APIs that remains available when Supabase is disconnected
+- Search and filters for category, status, and company
+- API details, one-click endpoint copying, official documentation links, and CSV export
+- Public API submissions that publish as soon as they are saved
+- Separate fields for English display names and official names in their original languages
+- Nine standard authentication categories and a separate authentication details field
+- Supabase persistence, a field allowlist, URL and length validation, duplicate checks, a honeypot field, and basic in-process rate limiting
+- Responsive layout, keyboard controls, focus management, and a social sharing preview image
 
-## 目录
+## Project structure
 
 ```text
 app/
-  api/apis/route.ts    # 读取与新增 API 的服务端接口
-  data/apis.json       # 56 条基础数据
-  globals.css          # 全站样式
-  layout.tsx           # 页面元数据与根布局
-  page.tsx             # 首页入口
+  api/apis/route.ts    # Server endpoints for reading and adding APIs
+  data/apis.json       # 56 bundled API records
+  globals.css          # Sitewide styles
+  layout.tsx           # Page metadata and root layout
+  page.tsx             # Home page
 components/
-  api-repository.tsx   # 目录、详情与新增表单
+  api-repository.tsx   # Catalog, record details, and submission form
 lib/
-  types.ts             # 类型、枚举与旧数据归一化
+  types.ts             # Types, enums, and legacy data normalization
 public/
-  og.png               # 分享预览图
-schema.sql             # Supabase 表结构和 RLS
+  og.png               # Social sharing preview image
+schema.sql             # Supabase schema and row-level security
 ```
 
-## 1. 建立 Supabase 数据表
+## 1. Set up the Supabase tables
 
-1. 打开你的 Supabase project。
-2. 进入 **SQL Editor**，新建 query。
-3. 复制并运行 [`schema.sql`](./schema.sql)。
-4. 进入 **Project Settings → API Keys**，创建一个新的 server-side Secret Key。
+1. Open your Supabase project.
+2. Go to **SQL Editor** and create a query.
+3. Paste and run the contents of [`schema.sql`](./schema.sql).
+4. Go to **Project Settings → API Keys** and create a new server-side secret key.
 
-不要把 Secret Key 提交到 GitHub，也不要使用 `NEXT_PUBLIC_` 前缀。之前泄露或作废的 key 不要再使用。
+Keep the secret key out of GitHub and use a server-only variable name without the `NEXT_PUBLIC_` prefix. Replace any key that was exposed or revoked.
 
-## 2. 本地运行
+## 2. Run locally
 
-复制 `.env.example` 为 `.env.local`，只在你自己的电脑中填写：
+Copy `.env.example` to `.env.local` and fill in the values on your own machine.
 
 ```env
 SUPABASE_URL=https://lkkbaljosnmtswpohrkv.supabase.co
@@ -50,18 +50,18 @@ SUPABASE_SECRET_KEY=sb_secret_your_new_server_only_key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-然后运行：
+Install the dependencies and start the development server.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-浏览器打开 `http://localhost:3000`。
+Open `http://localhost:3000` in your browser.
 
-## 3. 上传空的 GitHub repository
+## 3. Push to an empty GitHub repository
 
-在这个项目目录运行；把最后一行替换成你自己的 repository URL：
+Run these commands from the project directory and replace the example URL with your own GitHub repository URL.
 
 ```bash
 git init
@@ -72,25 +72,25 @@ git remote add origin https://github.com/YOUR-NAME/YOUR-REPOSITORY.git
 git push -u origin main
 ```
 
-也可以在 GitHub 网页中选择 **uploading an existing file**。此时只上传 `app`、`components`、`lib`、`public` 和根目录的源码/配置文件；不要上传 `node_modules`、`.next` 或 `.env.local`。
+You can also choose **uploading an existing file** on GitHub. Upload only `app`, `components`, `lib`, `public`, and the source and configuration files at the project root. Exclude `node_modules`, `.next`, and `.env.local`.
 
-## 4. 部署到 Vercel
+## 4. Deploy to Vercel
 
-1. 在 Vercel 选择 **Add New → Project**。
-2. Import 你的 GitHub repository；Framework Preset 会自动识别为 Next.js。
-3. 在 **Environment Variables** 添加：
+1. In Vercel, choose **Add New → Project**.
+2. Import your GitHub repository. Vercel automatically detects Next.js as the framework preset.
+3. Add the following variables under **Environment Variables**.
    - `SUPABASE_URL`
    - `SUPABASE_SECRET_KEY`
-   - `NEXT_PUBLIC_SITE_URL`（第一次可先不填；部署成功后填 Vercel 的正式网址）
-4. 点击 Deploy。
-5. 如果部署后才修改环境变量，请在 Vercel 中重新 Redeploy。
+   - `NEXT_PUBLIC_SITE_URL` (optional for the initial deployment, then set it to the deployed site URL)
+4. Select **Deploy**.
+5. Redeploy from Vercel after changing any environment variables.
 
-部署完成后，任何访客都可以提交 API。成功提交会立即以 `Published` 状态写入 Supabase，并马上出现在公共目录中，刷新页面后仍然存在。静态 56 条数据与数据库记录会按“Company + API name”去重合并，并且访客不能用同名提交覆盖基础数据。
+After deployment, any visitor can submit APIs. Successful submissions are saved to Supabase as `Published`, appear immediately in the public catalog, and remain visible after a refresh. The catalog merges the 56 bundled records with the database records and deduplicates them by company and API name. A submission with the same company and API name cannot overwrite a bundled record.
 
-## 安全说明
+## Security notes
 
-- `SUPABASE_SECRET_KEY` 只在 `app/api/apis/route.ts` 的服务器环境使用。
-- 新的 `sb_secret_*` key 只通过 `apikey` header 发送，不当作 Bearer JWT 使用。
-- 浏览器没有 Supabase 写权限；新增内容必须经过服务端字段校验。
-- 当前 `Map` 限流只对单个运行实例有效，不能替代生产级防滥用。公开推广前应再配置 Vercel WAF 或 Cloudflare Turnstile，并使用持久化、原子化的共享限流服务。
-- 当前没有登录或人工审核；任何拿到 Vercel 链接的人都能提交并立即发布。内部传播时请控制链接范围，如果以后改为公开网站，应恢复审核或增加身份验证。
+- Only the server-side route at `app/api/apis/route.ts` uses `SUPABASE_SECRET_KEY`.
+- Send newer `sb_secret_*` keys only in the `apikey` header. They are not bearer JWTs.
+- Browsers have no Supabase write permissions. The server validates submission fields before saving.
+- The current `Map`-based rate limiter applies to a single running instance. Before promoting the site publicly, configure Vercel WAF or Cloudflare Turnstile and use a persistent, shared rate limiter with atomic updates.
+- Anyone with the Vercel link can submit and publish immediately because the app has no sign-in or manual review. For internal use, limit who receives the link. Restore moderation or add authentication before opening the site to the public.
